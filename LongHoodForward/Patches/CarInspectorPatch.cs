@@ -33,7 +33,7 @@ namespace LongHoodForward.Patches
             {
                 if (codes[i].Calls(SpacerMethod))
                 {
-                    // stack: [builder] -> dup -> [builder, builder] -> ldarg.0 -> [builder, builder, this] -> call hook -> [builder]
+                    // stack: [&builder] -> dup -> [builder, builder] -> ldarg.0 -> [builder, builder, this] -> call hook -> [builder]
                     codes.InsertRange(i, new[]
                     {
                         new CodeInstruction(OpCodes.Dup),
@@ -56,12 +56,13 @@ namespace LongHoodForward.Patches
             if (!_inserted) AddToggle(__instance, builder);
         }
 
-        private static void AddToggleHook(UIPanelBuilder builder, CarInspector inspector) => AddToggle(inspector, builder);
+        // UIPanelBuilder is a struct, so the stack holds its address (ldarga/ldflda), hence `ref`.
+        private static void AddToggleHook(ref UIPanelBuilder builder, CarInspector inspector) => AddToggle(inspector, builder);
 
         private static void AddToggle(CarInspector inspector, UIPanelBuilder builder)
         {
             Car car = CarRef(inspector);
-            if (car == null || !car.IsLocomotive) return;
+            if (!DesignatedFront.IsSupported(car)) return;
 
             string label = DesignatedFront.ToggleLabel(car);
             builder.AddField(label, builder.AddToggle(() => DesignatedFront.IsReversed(car), reversed =>
@@ -70,9 +71,9 @@ namespace LongHoodForward.Patches
                 DesignatedFront.SetReversed(car, reversed);
                 MapIconPatch.FlipNow(car);
             }))
-            .Tooltip(label,
-                "Treat the other end of this locomotive as its front. The AE direction control, AE waypoint orientation " +
-                "(including Waypoint Queue routes) and the map icon all use the designated front. The physical reverser is unchanged.");
+            .Tooltip(DesignatedFront.ToggleTitle(car),
+                "Treat the long hood as this locomotive's front. AE waypoint orientation (including Waypoint Queue routes) " +
+                "and the map icon use the designated front. The reverser and AE direction controls are unchanged.");
         }
     }
 }

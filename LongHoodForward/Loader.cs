@@ -17,7 +17,19 @@ namespace LongHoodForward
             Harmony = new Harmony(modContext.ModIdentifier);
             try
             {
-                Harmony.PatchAll(Assembly.GetExecutingAssembly());
+                // Patch each class on its own so one broken patch (e.g. after a game update) doesn't disable the rest.
+                foreach (Type type in AccessTools.GetTypesFromAssembly(Assembly.GetExecutingAssembly()))
+                {
+                    if (type.GetCustomAttributes(typeof(HarmonyPatch), false).Length == 0) continue;
+                    try
+                    {
+                        Harmony.CreateClassProcessor(type).Patch();
+                    }
+                    catch (Exception ex)
+                    {
+                        modContext.Log.Error(ex, $"Failed to apply {type.Name}");
+                    }
+                }
                 FrontEndCallSitePatcher.Start(Harmony);
                 Log("Loaded");
             }
