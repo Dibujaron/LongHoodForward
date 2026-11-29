@@ -1,0 +1,14 @@
+{
+    "identifier": "dibujaron/longhoodforward",
+    "version": "0.1.0",
+    "name": "Long Hood Forward",
+    "author": "dibujaron",
+    "description": "Per-locomotive designated front. Run diesels long-hood forward (or steamers tender-first) and have the AE direction control, AE waypoint orientation and the map icon all treat the other end as the front.",
+    "license": "MIT",
+    "assemblies": [ "LongHoodForward.dll" ],
+    "dependencies": {
+        "required": [
+            "rr/game >=0.6.3"
+        ]
+    }
+}
